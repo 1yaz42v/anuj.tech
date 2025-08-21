@@ -1,30 +1,13 @@
 "use client";
 
-import { useState, FormEvent, ChangeEvent } from "react";
+import { FormEvent } from "react";
 import emailjs from "emailjs-com";
 import { motion } from "framer-motion";
 
-interface FormData {
-  name: string;
-  email: string;
-  message: string;
-}
-
 export const Contact = () => {
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    message: "",
-  });
-
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     emailjs
       .sendForm(
         process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID as string,
@@ -34,9 +17,12 @@ export const Contact = () => {
       )
       .then(() => {
         alert("Message Sent!");
-        setFormData({ name: "", email: "", message: "" });
+        e.currentTarget.reset(); // clears form after submit
       })
-      .catch(() => alert("Oops! Something went wrong. Please try again."));
+      .catch((error) => {
+        console.error(error);
+        alert("Oops! Something went wrong. Please try again.");
+      });
   };
 
   return (
@@ -62,29 +48,36 @@ export const Contact = () => {
           Get In Touch
         </motion.h2>
 
+        {/* FIX: name attributes must match EmailJS template vars */}
         <form className="space-y-6" onSubmit={handleSubmit}>
-          {["name", "email"].map((field) => (
-            <motion.input
-              key={field}
-              type={field === "email" ? "email" : "text"}
-              name={field}
-              value={formData[field as keyof FormData]}
-              onChange={handleChange}
-              placeholder={field === "name" ? "Your Name" : "example@email.com"}
-              required
-              whileFocus={{
-                scale: 1.02,
-                boxShadow: "0 0 12px #7ADAA5, 0 0 24px #00FF41",
-              }}
-              transition={{ type: "spring", stiffness: 200 }}
-              className="w-full bg-white/5 border border-white/10 rounded px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-[#7ADAA5] focus:bg-[#7ADAA5]/5 font-mono text-lg"
-            />
-          ))}
+          <motion.input
+            type="text"
+            name="from_name"
+            placeholder="Your Name"
+            required
+            whileFocus={{
+              scale: 1.02,
+              boxShadow: "0 0 12px #7ADAA5, 0 0 24px #00FF41",
+            }}
+            transition={{ type: "spring", stiffness: 200 }}
+            className="w-full bg-white/5 border border-white/10 rounded px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-[#7ADAA5] focus:bg-[#7ADAA5]/5 font-mono text-lg"
+          />
+
+          <motion.input
+            type="email"
+            name="from_email"
+            placeholder="example@email.com"
+            required
+            whileFocus={{
+              scale: 1.02,
+              boxShadow: "0 0 12px #7ADAA5, 0 0 24px #00FF41",
+            }}
+            transition={{ type: "spring", stiffness: 200 }}
+            className="w-full bg-white/5 border border-white/10 rounded px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-[#7ADAA5] focus:bg-[#7ADAA5]/5 font-mono text-lg"
+          />
 
           <motion.textarea
             name="message"
-            value={formData.message}
-            onChange={handleChange}
             placeholder="Your Message..."
             rows={5}
             required
@@ -114,7 +107,7 @@ export const Contact = () => {
   );
 };
 
-// Smooth Matrix rain using CSS animations
+// Matrix background (same as yours)
 const MatrixRainSmooth = () => {
   const columns = 30;
   const rows = 20;
@@ -145,8 +138,12 @@ const MatrixRainSmooth = () => {
 
       <style jsx>{`
         @keyframes fall {
-          0% { transform: translateY(-100%); }
-          100% { transform: translateY(100%); }
+          0% {
+            transform: translateY(-100%);
+          }
+          100% {
+            transform: translateY(100%);
+          }
         }
         .animate-fall {
           animation-name: fall;
