@@ -28,7 +28,7 @@ export const HackerLogSection: React.FC<HackerLogProps> = ({
   useEffect(() => {
     let currentLine = 0;
     let currentChar = 0;
-    let tempLines: string[] = [];
+    const tempLines: string[] = [];
 
     const interval = setInterval(() => {
       if (currentLine >= logs.length) {
